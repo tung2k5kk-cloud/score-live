@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { Bell, LogOut, User } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
@@ -10,9 +9,21 @@ type ModeTab = 'interactive' | 'league-center'
 
 /** Top navigation bar styled after the ScoreLive dark-neon glass dashboard. */
 export function Header() {
-  const [activeTab, setActiveTab] = useState<ModeTab>('interactive')
-  const { user, loading, signOut } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
   const navigate = useNavigate()
+  const { user, loading, signOut } = useAuth()
+
+  const activeTab: ModeTab =
+    searchParams.get('mode') === 'league-center' ? 'league-center' : 'interactive'
+
+  const switchMode = (mode: ModeTab) => {
+    if (location.pathname !== '/') {
+      navigate(mode === 'league-center' ? '/?mode=league-center' : '/')
+      return
+    }
+    setSearchParams(mode === 'league-center' ? { mode: 'league-center' } : {})
+  }
 
   const displayName =
     (user?.user_metadata?.username as string | undefined) ||
@@ -42,7 +53,7 @@ export function Header() {
         >
           <button
             type="button"
-            onClick={() => setActiveTab('interactive')}
+            onClick={() => switchMode('interactive')}
             className={`rounded-full px-4 py-1 text-xs font-semibold tracking-wider transition ${
               activeTab === 'interactive'
                 ? 'bg-gradient-to-r from-sky-500/30 to-fuchsia-500/30 text-white ring-1 ring-sky-400/50'
@@ -53,7 +64,7 @@ export function Header() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('league-center')}
+            onClick={() => switchMode('league-center')}
             className={`rounded-full px-4 py-1 text-xs font-semibold tracking-wider transition ${
               activeTab === 'league-center'
                 ? 'bg-gradient-to-r from-sky-500/30 to-fuchsia-500/30 text-white ring-1 ring-sky-400/50'
