@@ -1,8 +1,9 @@
-import { Bell, LogOut, User } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
+import { NotificationsPopover } from '@/features/notifications/components/NotificationsPopover'
 import { cn } from '@/lib/utils'
 
 type ModeTab = 'interactive' | 'league-center'
@@ -76,14 +77,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Thông báo"
-            className="relative inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-200 transition hover:bg-white/10"
-          >
-            <Bell className="size-4" />
-            <span className="absolute top-1.5 right-2 size-2 rounded-full bg-pink-500 shadow-[0_0_8px_#ec4899]" />
-          </button>
+          <NotificationsPopover />
 
           {loading ? (
             <div className="h-8 w-28 animate-pulse rounded-lg bg-white/10" />

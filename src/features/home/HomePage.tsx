@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { FirstLoginUsernameBanner } from '@/features/auth/components/FirstLoginUsernameBanner'
+import { MatchCommentsSection } from '@/features/comments/components/MatchCommentsSection'
 import { LeagueCenterStrip } from '@/features/matches/components/LeagueCenterStrip'
 import { LeagueStandingsView } from '@/features/matches/components/LeagueStandingsView'
 import { LiveEventsCard } from '@/features/matches/components/LiveEventsCard'
@@ -77,6 +78,10 @@ export function HomePage() {
                 <SpotlightMatchCard match={activeMatch} />
                 <MatchMomentumCard match={activeMatch} />
                 <LiveEventsCard match={activeMatch} />
+                <MatchCommentsSection
+                  matchId={activeMatch.id}
+                  matchTitle={`${activeMatch.home.name} vs ${activeMatch.away.name}`}
+                />
               </div>
 
               <StatsHubCard match={activeMatch} />
