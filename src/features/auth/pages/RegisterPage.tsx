@@ -185,14 +185,32 @@ export function RegisterPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-300">
+          <div className="flex items-start gap-2.5 text-xs text-slate-300">
             <input
+              id="acceptTerms"
               type="checkbox"
               className="mt-0.5 size-4 rounded border-white/20 bg-[#0c1029] accent-sky-400"
               {...register('acceptTerms')}
             />
-            <span>Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật của ScoreLive</span>
-          </label>
+            <span>
+              <label htmlFor="acceptTerms" className="cursor-pointer">
+                Tôi đồng ý với{' '}
+              </label>
+              <Link to="/terms" className="font-medium text-sky-300 hover:underline">
+                điều khoản sử dụng
+              </Link>{' '}
+              <label htmlFor="acceptTerms" className="cursor-pointer">
+                và{' '}
+              </label>
+              <Link to="/privacy" className="font-medium text-sky-300 hover:underline">
+                chính sách bảo mật
+              </Link>
+              <label htmlFor="acceptTerms" className="cursor-pointer">
+                {' '}
+                của ScoreLive
+              </label>
+            </span>
+          </div>
           {errors.acceptTerms && (
             <p className="text-xs text-rose-400">{errors.acceptTerms.message}</p>
           )}
