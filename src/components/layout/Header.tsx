@@ -1,9 +1,11 @@
-import { LogOut, User } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { LogOut, ShieldCheck, User } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/useAuth'
 import { NotificationsPopover } from '@/features/notifications/components/NotificationsPopover'
+import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
 type ModeTab = 'interactive' | 'league-center'
@@ -14,6 +16,30 @@ export function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, loading, signOut } = useAuth()
+  const [isStaff, setIsStaff] = useState(false)
+
+  useEffect(() => {
+    if (!user || typeof supabase.from !== 'function') {
+      Promise.resolve().then(() => setIsStaff(false))
+      return
+    }
+    const table = supabase.from('profiles')
+    if (!table || typeof table.select !== 'function') return
+
+    let cancelled = false
+    const eqQuery = table.select('role').eq('id', user.id)
+    if (!eqQuery || typeof eqQuery.single !== 'function') return
+
+    eqQuery.single().then(({ data }) => {
+      if (cancelled) return
+      const role = (data as { role?: string } | null)?.role
+      setIsStaff(role === 'admin' || role === 'mod')
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
   const activeTab: ModeTab =
     searchParams.get('mode') === 'league-center' ? 'league-center' : 'interactive'
@@ -83,6 +109,18 @@ export function Header() {
             <div className="h-8 w-28 animate-pulse rounded-lg bg-white/10" />
           ) : user ? (
             <div className="flex items-center gap-2">
+              {isStaff && (
+                <Link
+                  to="/admin"
+                  className={cn(
+                    buttonVariants({ variant: 'outline' }),
+                    'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-200 hover:bg-fuchsia-500/25 hover:text-white',
+                  )}
+                >
+                  <ShieldCheck className="size-3.5" />
+                  <span className="hidden sm:inline">Quản trị</span>
+                </Link>
+              )}
               <Link
                 to="/account"
                 className={cn(
