@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { AdminMatchesPage } from '@/features/admin/pages/AdminMatchesPage'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
+import { StaffRoute } from '@/features/auth/StaffRoute'
 import { AccountPage } from '@/features/auth/pages/AccountPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
@@ -20,5 +22,9 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [{ path: '/account', element: <AccountPage /> }],
+  },
+  {
+    element: <StaffRoute />,
+    children: [{ path: '/admin', element: <AdminMatchesPage /> }],
   },
 ])
