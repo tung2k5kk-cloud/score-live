@@ -102,6 +102,54 @@ export function MatchCommentsSection({ matchId, matchTitle }: MatchCommentsSecti
   }, [matchId])
 
   useEffect(() => {
+    if (typeof supabase.channel !== 'function') return
+
+    const channel = supabase
+      .channel(`match-comments-${matchId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'match_comments',
+          filter: `match_id=eq.${matchId}`,
+        },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            const deletedId = (payload.old as { id?: string } | null)?.id
+            if (!deletedId) return
+            setComments((prev) => prev.filter((item) => item.id !== deletedId))
+            return
+          }
+
+          if (payload.eventType === 'INSERT') {
+            const insertedId = (payload.new as { id?: string } | null)?.id
+            if (!insertedId || typeof supabase.from !== 'function') return
+            supabase
+              .from('match_comments')
+              .select('id, match_id, user_id, content, created_at, profiles(username, role)')
+              .eq('id', insertedId)
+              .single()
+              .then(({ data }) => {
+                if (!data) return
+                const normalized = normalizeComment(data as RawCommentRow)
+                setComments((prev) =>
+                  prev.some((c) => c.id === normalized.id) ? prev : [normalized, ...prev],
+                )
+              })
+          }
+        },
+      )
+      .subscribe()
+
+    return () => {
+      if (typeof supabase.removeChannel === 'function') {
+        supabase.removeChannel(channel)
+      }
+    }
+  }, [matchId])
+
+  useEffect(() => {
     if (!user || typeof supabase.from !== 'function') return
     let cancelled = false
 
